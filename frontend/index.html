@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career Mentor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Phase 2 CDNs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <!-- Intro / Input Section -->
+    <main class="container" id="main-section">
+        <header class="hero">
+            <h1>Unlock Your <span class="text-gradient">Potential</span></h1>
+            <p>Our AI analyzes your skills, uncovers missing gaps, and charts a personalized roadmap to your dream career.</p>
+        </header>
+
+        <div class="glass-panel input-card">
+            <div class="tabs">
+                <button class="tab-btn active" data-target="manual-input"><i class="fas fa-keyboard"></i> Enter Skills</button>
+                <button class="tab-btn" data-target="resume-upload"><i class="fas fa-file-pdf"></i> Upload Resume</button>
+            </div>
+
+            <!-- Manual Skill Input -->
+            <div id="manual-input" class="tab-content active">
+                <p class="tab-desc">Type your skills separated by commas (e.g., Python, Machine Learning, SQL)</p>
+                <textarea id="skills-textarea" placeholder="Python, React, Data Analysis, SQL..."></textarea>
+                <button id="analyze-skills-btn" class="primary-btn">Analyze My Career Path <i class="fas fa-arrow-right"></i></button>
+            </div>
+
+            <!-- Resume Upload -->
+            <div id="resume-upload" class="tab-content">
+                <p class="tab-desc">Upload your PDF resume to let our AI extract your skills automatically.</p>
+                
+                <div class="file-upload-wrapper" id="drop-zone">
+                    <input type="file" id="resume-file" accept="application/pdf" hidden>
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <h3 id="file-name-display">Drag & Drop Resume Here</h3>
+                        <p>or click to browse (PDF only)</p>
+                    </div>
+                </div>
+
+                <div class="file-status" id="file-status-info">No file selected.</div>
+                
+                <button id="upload-resume-btn" class="primary-btn" disabled>Scan Resume <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <div class="loader-container" id="loading-spinner">
+            <div class="spinner"></div>
+            <p>AI is analyzing your profile...</p>
+        </div>
+    </main>
+
+    <!-- Results Dashboard (Hidden Initially) -->
+    <section class="results-container" id="results-section" style="display: none;">
+        <header class="results-header">
+            <h2>Your AI Career <span class="text-gradient">Analysis</span></h2>
+            <button id="start-over-btn" class="secondary-btn"><i class="fas fa-redo"></i> Start Over</button>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Left Column: Skills & Top Careers -->
+            <div class="column">
+                <div class="glass-panel summary-panel">
+                    <h3><i class="fas fa-check-circle"></i> Extracted Skills</h3>
+                    <div class="skills-tags" id="extracted-skills-container">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <h3 class="section-title mt-4">Top Career Matches</h3>
+                <div class="careers-list" id="careers-list-container">
+                    <!-- Populated by JS -->
+                    <!-- Example Match Card -->
+                </div>
+            </div>
+
+            <!-- Right Column: Deep Dive & Roadmap -->
+            <div class="column roadmap-column">
+                <div class="glass-panel" id="career-details-panel">
+                    <div class="career-header">
+                        <h3 id="detail-career-title">Select a career</h3>
+                        <div class="match-badge" id="detail-match-score">--% Match</div>
+                    </div>
+                    <p class="career-desc" id="detail-career-desc">Click on a career path from the left to view your personalized skill gaps and learning roadmap.</p>
+                    
+                    <!-- Phase 2: Radar Chart & Readiness -->
+                    <div id="phase2-stats" class="stats-row section-mt" style="display: none;">
+                        <div class="chart-container">
+                            <canvas id="skillRadarChart"></canvas>
+                        </div>
+                        <div class="readiness-panel">
+                            <div class="market-insights" id="market-insights-widget" style="display: none;">
+                                <div class="insight-row">
+                                    <span class="insight-label">Salary Range</span>
+                                    <span class="insight-value" id="market-salary">--</span>
+                                </div>
+                                <div class="insight-row">
+                                    <span class="insight-label">Market Demand</span>
+                                    <span class="insight-value demand-badge" id="market-demand">--</span>
+                                </div>
+                            </div>
+                            <div class="readiness-circle">
+                                <svg viewBox="0 0 36 36" class="circular-chart">
+                                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path id="readiness-progress" class="circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <text id="readiness-text" x="18" y="20.35" class="percentage">0%</text>
+                                </svg>
+                                <span>Job Readiness</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="skill-gap section-mt" id="skill-gap-section" style="display: none;">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Skills to Learn</h4>
+                        <div class="gap-tags" id="missing-skills-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Phase 3: Industry Certifications -->
+                    <div class="certifications section-mt" id="certifications-section" style="display: none;">
+                        <h4><i class="fas fa-certificate"></i> Industry Certifications</h4>
+                        <div class="certs-list" id="certs-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="roadmap section-mt" id="roadmap-section" style="display: none;">
+                        <div class="flex-between">
+                            <h4><i class="fas fa-route"></i> Your Learning Roadmap</h4>
+                            <button id="export-pdf-btn" class="export-btn"><i class="fas fa-file-download"></i> Export PDF</button>
+                        </div>
+                        <div class="timeline" id="timeline-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Phase 3: Portfolio Projects -->
+                    <div class="projects section-mt" id="projects-section" style="display: none;">
+                        <h4><i class="fas fa-laptop-code"></i> Portfolio Projects</h4>
+                        <div class="projects-grid" id="projects-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Phase 2: Interview Prep -->
+                    <div class="interview-prep section-mt" id="interview-section" style="display: none;">
+                        <h4><i class="fas fa-user-tie"></i> AI Mock Interview Prep</h4>
+                        <p class="text-secondary mb-3">Targeted questions based on your gaps and role.</p>
+                        <div id="interview-questions-container" class="questions-grid">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Phase 3: Resume Spark -->
+                    <div class="resume-spark section-mt" id="resume-spark-section" style="display: none;">
+                        <h4><i class="fas fa-bolt"></i> Resume Spark: Action Verbs</h4>
+                        <p class="text-secondary mb-3">Include these power verbs in your resume for this role.</p>
+                        <div class="verb-tags" id="resume-verbs-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
